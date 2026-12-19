@@ -1,60 +1,74 @@
-Full Circle
------------
-Full Circle is an AI powered soccer training app that generates specific and tailored practice plans, meal plans and strength & conditioning plans based on the user's specifications. Uses Gemini API to ask for a detailed and structured plan which will be sent back to the application. The user is then able to view the plan, and if they like it they are able to save it. Which will be saved in the plans schema in MongoDB and using sessions, will be loaded on to dashboard once your user.session is active.
+# Full Circle
 
-Features
----------
-- User signup and login with secure password hashing, salt will also be kept in user schema in MongoDB to allow password check/validation
--There is a session-based authentication to protect pages, isLoggedIn
-- AI generated practice plans, meal plans and strength & conditioning plans- will depend on the API usage and also Gemini demand at the time. If Gemini demand usage is high, will trigger an error to try later
-- Able to save plans to personal dashboard
-- Able to view plans after generating and after saving on dashboard
-- Able to delete saved plans- which will delete from db too
-- Duplicate email check on signup, will show on url if email already in use
+**Live demo:** https://full-circle-y88o.onrender.com/
 
-How to run the server
----------------------
-1. Clone repo: https://github.com/msotoglez11/full-circle.git
-2. Install dependencies: npm install
-3. Create .env file in root folder with:
-ATLAS_URI=your_own_mongodb_connection_string
-SESSION_SECRET=your_session_secret
-GEMINI_API_KEY=your_gemini_api_key
-4. Start the server: npm start
-5. Open browser and go to http://localhost:3000
+Full Circle is an AI-powered soccer training app. It generates tailored practice plans, meal plans, and strength & conditioning plans from the details the user enters. The app sends a detailed, structured prompt to the Google Gemini API and displays the plan it returns. If the user likes a plan, they can save it to MongoDB, and their saved plans load on their dashboard whenever they're logged in.
 
-API 
-----
-This uses the Google Gemini API, the gemini-2.5-flash model to generate all of the AI plans.
-At first I was trying to use 1.5 and 2.0 but were causing problems with the API since I think their services have been terminated.
-- Package @google/genai
+> The live demo runs on Render's free tier, so the first load after a period of inactivity can take up to a minute.
 
+## Features
 
-MongoDb SChema
---------------
-The app has two main collections, users and plans
-Users
------
-Each document(object) in the collection stores:
-format= field|type|description
-- name|string|username
-- email|string|unique email for each user
-- password|string|hashed password
-- salt|string| salt needed for password hashing and password checking
+- Sign up and log in, with passwords hashed using scrypt and a per-user random salt
+- Session-based authentication that protects every plan page
+- AI-generated practice, meal, and strength & conditioning plans
+- Save plans to a personal dashboard, view them later, and delete them (deleting also removes them from the database)
+- Duplicate-email check on sign-up
+- Friendly error message when the Gemini API is busy, asking the user to try again later
 
-Plans
------
-- userId|String|ID of the user who saved the plan
-- type|string|the type of plan(meal, strength, practice)
-- plan|string|This is the full AI generated text
-- createdAt|Date|Date plan was saved
+## Tech stack
 
+- **Backend:** Node.js, Express
+- **Views:** EJS templates, CSS
+- **Database:** MongoDB Atlas
+- **AI:** Google Gemini API (`gemini-2.5-flash`) via the `@google/genai` package
+- **Hosting:** Render
 
-Final submission
----------------
-- Github repo: https://github.com/msotoglez11/full-circle
-- live app: https://full-circle-y88o.onrender.com/
+## Running locally
 
-Test account: 
-email: mig2@gmail.com
-password:123
+1. Clone the repo:
+   ```
+   git clone https://github.com/msotoglez11/full-circle.git
+   cd full-circle
+   ```
+2. Install dependencies:
+   ```
+   npm install
+   ```
+3. Create a `.env` file in the project root:
+   ```
+   ATLAS_URI=your_mongodb_connection_string
+   SESSION_SECRET=your_session_secret
+   GEMINI_API_KEY=your_gemini_api_key
+   ```
+4. Start the server:
+   ```
+   npm start
+   ```
+   or `npm run dev` to restart automatically when files change.
+5. Open http://localhost:3000
+
+## Database schema
+
+The app uses two MongoDB collections.
+
+**users**
+
+| Field | Type | Description |
+|---|---|---|
+| name | string | Username |
+| email | string | Unique email address |
+| password | string | scrypt password hash |
+| salt | string | Random salt used for hashing and checking the password |
+
+**plans**
+
+| Field | Type | Description |
+|---|---|---|
+| userId | string | ID of the user who saved the plan |
+| type | string | Plan type: `meal`, `strength`, or `practice` |
+| plan | string | Full AI-generated plan text |
+| createdAt | Date | When the plan was saved |
+
+## Notes
+
+The app originally targeted Gemini 1.5 and 2.0, but those models were retired, so it now uses `gemini-2.5-flash`. Each prompt asks Gemini for a fixed plain-text structure, because without it the responses came back in inconsistent formats, sometimes as Markdown.

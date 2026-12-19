@@ -3,14 +3,11 @@ var router = express.Router();
 
 const isLoggedIn = require('../middleware/auth');//from the isloggedin funtion
 
-// const{GoogleGenerativeAI}=require('@google/generative-ai');
 const { GoogleGenAI } = require('@google/genai');
 
 
 require('dotenv').config();
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-// const genAI= new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-// const model=genAI.getGenerativeModel({model: 'gemini-2.0-flash'});//gemini mdel
 
 const { getCollection } = require('../models/db');
 //can only access practice, meals, strength if session is active with isLoggedIn
@@ -23,7 +20,7 @@ router.get('/meals', isLoggedIn, function (req, res) {
 });
 
 router.get('/strength', isLoggedIn, function (req, res) {
-    res.render('S&C');
+    res.render('strength');
 });
 
 
@@ -61,8 +58,6 @@ MAIN DRILLS
 COOL DOWN
 [cool down details]`
 //Had to structure the response because Gemini kept giving different formats and sometimes even markdown text
-        // const result=await model.generateContent(prompt);
-        // const plan=result.response.text();
         const result = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
             contents: prompt
@@ -132,8 +127,6 @@ router.post('/meals/generate', isLoggedIn, async function (req, res) {
         [any relevant tips]
         `
 
-        //const result = await model.generateContent(prompt);
-        //const plan = result.response.text();
         const result = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
             contents: prompt
@@ -181,20 +174,18 @@ WEEKLY TIPS
 [any relevant tips]
             `
 
-        //const result = await model.generateContent(prompt);
-        //const plan = result.response.text();
         const result = await ai.models.generateContent({
             model: 'gemini-2.5-flash',
             contents: prompt
         });
         const plan = result.text;
 
-        res.render('S&C', { plan });
+        res.render('strength', { plan });
 
 
     } catch (e) {
         console.error(e);
-        res.render('S&C', { plan: 'Error generating strength and conditioning plan. Please try again later.' });
+        res.render('strength', { plan: 'Error generating strength and conditioning plan. Please try again later.' });
     }
 })
 

@@ -1,13 +1,13 @@
 {
-  "name": "final-app-project",
+  "name": "full-circle",
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "start": "node --watch ./bin/www"
+    "start": "node ./bin/www",
+    "dev": "node --watch ./bin/www"
   },
   "dependencies": {
     "@google/genai": "^2.9.0",
-    "@google/generative-ai": "^0.24.1",
     "cookie-parser": "~1.4.4",
     "debug": "~2.6.9",
     "dotenv": "^17.4.2",
