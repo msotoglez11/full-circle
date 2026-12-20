@@ -60,10 +60,15 @@ router.post('/signup/submit', async function(req,res){
 
     let existingUser=await conn.findOne({email:email});
     if (existingUser){
-      if (existingUser.verified === false){
-        return res.redirect('/users/verify?email='+encodeURIComponent(email)+'&message='+encodeURIComponent('You already signed up. Enter your code or send a new one.'));
+      if (existingUser.verified !== false){
+        return res.redirect('/users/signup?error=Email+already+in+use');//add error message to URL
       }
-      return res.redirect('/users/signup?error=Email+already+in+use');//add error message to URL
+      // Unfinished sign-up (never verified): if a code went out under a minute ago, just go enter it
+      if (existingUser.codeSentAt && Date.now() - new Date(existingUser.codeSentAt).getTime() < 60*1000){
+        return res.redirect('/users/verify?email='+encodeURIComponent(email)+'&message='+encodeURIComponent('We just sent you a code. Check your email.'));
+      }
+      // Otherwise start the sign-up over with the new details and a fresh code
+      await conn.deleteOne({_id: existingUser._id, verified: false});
     }
 
     let password=req.body.password;//getting password from body, post
