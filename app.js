@@ -47,6 +47,12 @@ app.use(session({
   saveUninitialized:false
 }));
 
+//make logged in user available to every page 
+app.use(function(req,res,next){
+  res.locals.user=req.session.user || null;
+  next;
+});
+
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/plans',plansRouter);
