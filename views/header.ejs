@@ -11,11 +11,19 @@
 <nav>
     <div class="logo">Full Circle ⚽</div>
     <div class="nav-links">
-        <a href="/plans/practice">Practice</a>
-        <a href="/plans/meals">Meals</a>
-        <a href="/plans/strength">S&C</a>
-        <a href="/plans/dashboard">My Dashboard</a>
-        <a href="/users/logout">Logout</a>
+        <% if (locals.user) { %>
+            <a href="/plans/practice">Practice</a>
+            <a href="/plans/meals">Meals</a>
+            <a href="/plans/strength">S&amp;C</a>
+            <a href="/plans/dashboard">My Dashboard</a>
+            <a href="/users/logout">Logout</a>
+        <% }else{ %>
+            <a href="/users/login">Login</a>
+            <a href="/users/signup">Sign up</a>
+        <% } %>
+
+
+        
     </div>
 </nav>
 
