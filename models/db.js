@@ -7,7 +7,6 @@ let db;
 
 async function connectToDB(){//connection to the MongoDB
     try{
-        console.log(dbURL);
         const client=new MongoClient(dbURL);
         await client.connect();
         console.log('Connected to MongoDB');
