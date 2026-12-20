@@ -1,0 +1,27 @@
+<%- include('header') %>
+
+<h1> Check your email</h1>
+<p>We sent a 6-digit code to <strong><%= email %></strong>. It Expires in 15 minutes.</p>
+
+<% if (locals.error) { %>
+    <p class="error-msg"><%= locals.error %></p>
+<% } %>
+
+<% if (locals.message) { %>
+    <p><%=locals.message %></p>
+<% } %>
+
+<form action="/users/verify/submit" method="post">
+    <input type="hidden" name="email" value="<%= email %>">
+    <label for="code">Verification code: </label>
+    <input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+    <input type="submit" value="Verify">
+
+</form>
+
+<form action="/users/verify/resend" method="post">
+    <input type="hidden" name="email" value="<%= email %>">
+    <input type="submit" value="Resend code">
+</form>
+
+<%- include('footer') %>
