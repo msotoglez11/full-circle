@@ -4,6 +4,7 @@ const {getCollection}=require('../models/db');
 const crypto=require('crypto');
 const dns=require('dns').promises;
 const { sendVerificationCode }=require('../utils/mailer');
+const isLoggedIn=require('../middleware/auth');
 
 const CODE_MINUTES =15;
 const MAX_ATTEMPT=5;
@@ -217,6 +218,82 @@ router.post('/verify/resend', async function(req,res){
     console.error(e)
     res.redirect(back+'&error='+encodeURIComponent('Could not send the email. Try again.' ));
 
+  }
+});
+
+// ---------- Profile ----------
+
+// Hashes a password the same way sign-up and login do
+function hashPassword(password, salt){
+  const keyLength=11;
+  return crypto.scryptSync(password, salt, keyLength).toString('hex');
+}
+
+// True if the typed password matches the user's saved one
+function passwordMatches(user, typed){
+  const a=Buffer.from(hashPassword(String(typed || ''), user.salt), 'hex');
+  const b=Buffer.from(user.password, 'hex');
+  return a.length===b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Fresh copy of the logged-in user from the database
+async function currentUser(req){
+  const { ObjectId }=require('mongodb');
+  return getCollection('users').findOne({_id: new ObjectId(String(req.session.user._id))});
+}
+
+router.get('/profile', isLoggedIn, async function(req,res){
+  const user=await currentUser(req);
+  if (!user){
+    req.session.destroy();
+    return res.redirect('/users/login');
+  }
+  const plans=getCollection('plans');
+  const planCount=await plans.countDocuments({userId: {$in: [String(user._id), user._id]}});
+  res.render('profile', {profile: user, planCount: planCount, error: req.query.error, message: req.query.message});
+});
+
+router.post('/profile/password', isLoggedIn, async function(req,res){
+  try{
+    const user=await currentUser(req);
+    const current=req.body.currentPassword;
+    const next=String(req.body.newPassword || '');
+    const confirm=String(req.body.confirmPassword || '');
+
+    if (!user || !passwordMatches(user, current)){
+      return res.redirect('/users/profile?error='+encodeURIComponent('Your current password is incorrect.'));
+    }
+    if (next.length < 8){
+      return res.redirect('/users/profile?error='+encodeURIComponent('New password must be at least 8 characters.'));
+    }
+    if (next !== confirm){
+      return res.redirect('/users/profile?error='+encodeURIComponent('New passwords do not match.'));
+    }
+
+    const salt=crypto.randomBytes(11).toString('hex');//new salt with every password change
+    await getCollection('users').updateOne({_id: user._id}, {$set: {password: hashPassword(next, salt), salt: salt}});
+    res.redirect('/users/profile?message='+encodeURIComponent('Password updated.'));
+  } catch(e){
+    console.error(e);
+    res.redirect('/users/profile?error='+encodeURIComponent('Something went wrong. Try again.'));
+  }
+});
+
+router.post('/profile/delete', isLoggedIn, async function(req,res){
+  try{
+    const user=await currentUser(req);
+    if (!user || !passwordMatches(user, req.body.password)){
+      return res.redirect('/users/profile?error='+encodeURIComponent('Password is incorrect. Account not deleted.'));
+    }
+    // delete every saved plan first, then the account itself
+    await getCollection('plans').deleteMany({userId: {$in: [String(user._id), user._id]}});
+    await getCollection('users').deleteOne({_id: user._id});
+    req.session.destroy(function(){
+      res.redirect('/users/signup?error='+encodeURIComponent('Your account and saved plans were deleted.'));
+    });
+  } catch(e){
+    console.error(e);
+    res.redirect('/users/profile?error='+encodeURIComponent('Something went wrong. Try again.'));
   }
 });
 

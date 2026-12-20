@@ -226,7 +226,10 @@ router.post('/delete/:id', isLoggedIn, async function(req, res) {
     try {
         const { ObjectId } = require('mongodb');
         const conn = getCollection('plans');
-        await conn.deleteOne({ _id: new ObjectId(req.params.id) });//delete the plan in the collection with the objectid
+        await conn.deleteOne(
+            { _id: new ObjectId(req.params.id),
+                userId: req.session.user._id.toString()
+            });//delete the plan in the collection with the objectid
 
         res.redirect('/plans/dashboard');
     } catch(e) {
@@ -241,7 +244,15 @@ router.get('/view/:id', isLoggedIn, async function(req, res) {
     try {
         const { ObjectId } = require('mongodb');
         const conn = getCollection('plans');
-        const savedPlan = await conn.findOne({ _id: new ObjectId(req.params.id) });
+        const savedPlan = await conn.findOne({
+             _id: new ObjectId(req.params.id), 
+            userId:req.session.user._id.toString() 
+        });
+
+        if (!savedPlan){
+            return res.redirect('/plans/dashboard');
+        }
+
         //findone, so we only need to find the specificed saved plan to view it in view-plan
         res.render('view-plan', { savedPlan });
     } catch(e) {

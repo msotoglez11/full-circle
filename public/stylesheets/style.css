@@ -352,3 +352,35 @@ pre {
     gap: 12px;
     align-items: center;
 }
+/* ---------- Profile page ---------- */
+.success-msg {
+  color: #1e6b3a;
+  background: #e6f4ea;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.profile-info {
+  background: white;
+  padding: 24px 40px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+.profile-info p {
+  margin: 6px 0;
+}
+
+.danger-zone {
+  border: 2px solid #c0392b;
+}
+
+.danger-zone input[type="submit"].btn-danger {
+  background: #c0392b;
+}
+
+.danger-zone input[type="submit"].btn-danger:hover {
+  background: #a93226;
+}
