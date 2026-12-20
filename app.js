@@ -50,7 +50,7 @@ app.use(session({
 //make logged in user available to every page 
 app.use(function(req,res,next){
   res.locals.user=req.session.user || null;
-  next;
+  next();
 });
 
 app.use('/', indexRouter);
